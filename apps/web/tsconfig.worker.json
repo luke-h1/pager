@@ -1,0 +1,14 @@
+{
+  "extends": "../../packages/config/tsconfig.worker.json",
+  "compilerOptions": {
+    "paths": {
+      "@src/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "worker.ts",
+    "worker-configuration.d.ts",
+    "open-next-handler.d.ts",
+    "src/util/forward.ts"
+  ]
+}

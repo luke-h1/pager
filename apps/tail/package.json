@@ -1,0 +1,25 @@
+{
+  "name": "@pager/tail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env production --port 3102 --inspector-port 9230",
+    "deploy:production": "wrangler deploy --env production",
+    "types": "wrangler types --env production --include-runtime=false",
+    "ts:check": "tsc --noEmit",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --fix --type-aware",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pager/common": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

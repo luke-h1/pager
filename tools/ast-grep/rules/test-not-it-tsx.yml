@@ -1,0 +1,14 @@
+id: test-not-it-tsx
+language: tsx
+severity: error
+message: 'Declare tests with test(), not it().'
+files:
+  - 'apps/**/*.test.tsx'
+  - 'packages/**/*.test.tsx'
+  - 'apps/**/*.spec.tsx'
+  - 'packages/**/*.spec.tsx'
+rule:
+  any:
+    - pattern: it($$$ARGS)
+    - pattern: it.$METHOD($$$ARGS)
+    - pattern: it.each($$$TABLE)($$$ARGS)

@@ -1,0 +1,14 @@
+id: test-not-it-ts
+language: typescript
+severity: error
+message: 'Declare tests with test(), not it().'
+files:
+  - 'apps/**/*.test.ts'
+  - 'packages/**/*.test.ts'
+  - 'apps/**/*.spec.ts'
+  - 'packages/**/*.spec.ts'
+rule:
+  any:
+    - pattern: it($$$ARGS)
+    - pattern: it.$METHOD($$$ARGS)
+    - pattern: it.each($$$TABLE)($$$ARGS)

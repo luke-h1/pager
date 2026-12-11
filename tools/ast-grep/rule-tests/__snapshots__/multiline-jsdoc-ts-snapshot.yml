@@ -1,0 +1,10 @@
+id: multiline-jsdoc-ts
+snapshots:
+  ? |
+    /** Offset in seconds. */
+    const a = 1
+  : labels:
+      - source: /** Offset in seconds. */
+        style: primary
+        start: 0
+        end: 25

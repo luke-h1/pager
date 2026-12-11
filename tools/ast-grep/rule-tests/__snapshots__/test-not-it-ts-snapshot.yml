@@ -1,0 +1,23 @@
+id: test-not-it-ts
+snapshots:
+  ? |
+    it('adds', () => {})
+  : labels:
+      - source: it('adds', () => {})
+        style: primary
+        start: 0
+        end: 20
+  ? |
+    it.each([1])('n %d', () => {})
+  : labels:
+      - source: it.each([1])('n %d', () => {})
+        style: primary
+        start: 0
+        end: 30
+  ? |
+    it.only('adds', () => {})
+  : labels:
+      - source: it.only('adds', () => {})
+        style: primary
+        start: 0
+        end: 25

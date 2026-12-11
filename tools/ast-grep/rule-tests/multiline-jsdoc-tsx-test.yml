@@ -1,0 +1,13 @@
+id: multiline-jsdoc-tsx
+valid:
+  - |
+    /**
+     * Offset in seconds.
+     */
+    const a = 1
+  - |
+    /* plain */ const b = 1
+invalid:
+  - |
+    /** Offset in seconds. */
+    const a = 1

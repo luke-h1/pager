@@ -1,0 +1,106 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod-${{ github.ref }}
+
+jobs:
+  terraform:
+    name: Terraform
+    if: github.repository == 'luke-h1/pager' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: 1.15.0
+          terraform_wrapper: false
+
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
+
+      - name: Load Terraform secrets
+        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          AWS_ACCESS_KEY_ID: op://ci-cd/pager/AWS_ACCESS_KEY_ID
+          AWS_SECRET_ACCESS_KEY: op://ci-cd/pager/AWS_SECRET_ACCESS_KEY
+          TF_VAR_account_id: op://ci-cd/pager/CLOUDFLARE_ACCOUNT_ID
+          TF_VAR_zone_id: op://ci-cd/pager/CLOUDFLARE_ZONE_ID
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Write R2 backend endpoint
+        run: |
+          cat > backend.hcl <<EOF
+          endpoints = {
+            s3 = "https://${TF_VAR_account_id}.r2.cloudflarestorage.com"
+          }
+          EOF
+
+      - name: Init
+        run: terraform init -backend-config=backend.hcl
+
+      - name: Validate
+        run: terraform validate
+
+  deploy:
+    name: Deploy production
+    needs: terraform
+    if: github.repository == 'luke-h1/pager' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+        env:
+          HUSKY: '0'
+
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4.1.0
+
+      - name: Load deploy token
+        uses: 1password/load-secrets-action@70062d7a876d3eb6334754fa26efd2fbd90c32f2 # v5.0.1
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: op://ci-cd/pager/CLOUDFLARE_ACCOUNT_ID
+          CLOUDFLARE_API_TOKEN: op://ci-cd/tightlog-infra/CLOUDFLARE_API_TOKEN
+
+      - name: Deploy Workers
+        run: bash scripts/deploy.sh

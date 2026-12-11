@@ -1,0 +1,10 @@
+id: multiline-jsdoc-tsx
+language: tsx
+severity: error
+message: 'Write JSDoc as a multi-line block: /** on its own line, then * lines, then */.'
+files:
+  - 'apps/**/*.tsx'
+  - 'packages/**/*.tsx'
+rule:
+  kind: comment
+  regex: ^/\*\*[^\n]*\*/$

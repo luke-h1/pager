@@ -1,0 +1,51 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pager-pager",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 },
+  },
+  "env": {
+    "production": {
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": { "ENVIRONMENT": "production" },
+      "ai": { "binding": "AI", "remote": true },
+      "durable_objects": {
+        "bindings": [{ "name": "Room", "class_name": "Room" }],
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+      "services": [{ "binding": "SHOP", "service": "pager-shop-production" }],
+      "workflows": [
+        {
+          "binding": "INCIDENT_WORKFLOW",
+          "name": "pager-incident-production",
+          "class_name": "IncidentWorkflow",
+        },
+      ],
+      "queues": {
+        "consumers": [
+          {
+            "queue": "pager-events-production",
+            "max_batch_size": 100,
+            "max_retries": 3,
+            "max_batch_timeout": 1,
+            "dead_letter_queue": "pager-events-dlq-production",
+          },
+        ],
+      },
+      "observability": {
+        "enabled": true,
+        "logs": { "enabled": true, "head_sampling_rate": 1 },
+        "traces": { "enabled": true, "head_sampling_rate": 1 },
+      },
+    },
+  },
+}

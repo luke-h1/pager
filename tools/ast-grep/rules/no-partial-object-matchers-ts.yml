@@ -1,0 +1,16 @@
+id: no-partial-object-matchers-ts
+language: typescript
+severity: error
+message: Use toEqual with the exact shape; partial matchers let fields drift silently.
+note: |
+  Write the object out and compare it with toEqual. If only part of a large
+  object matters, pull those fields into a smaller object first.
+files:
+  - 'apps/**/__tests__/**/*.ts'
+  - 'packages/**/__tests__/**/*.ts'
+  - 'apps/**/*.test.ts'
+  - 'packages/**/*.test.ts'
+rule:
+  any:
+    - pattern: $EXPECT.toMatchObject($$$ARGS)
+    - pattern: expect.objectContaining($$$ARGS)

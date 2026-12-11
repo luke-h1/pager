@@ -1,0 +1,21 @@
+{
+  "extends": "../../packages/config/tsconfig.web.json",
+  "compilerOptions": {
+    "paths": {
+      "@src/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "css.d.ts",
+    "test",
+    "next-env.d.ts",
+    "next.config.ts",
+    "open-next.config.ts"
+  ],
+  "exclude": [
+    "worker.ts",
+    "worker-configuration.d.ts",
+    "open-next-handler.d.ts"
+  ]
+}

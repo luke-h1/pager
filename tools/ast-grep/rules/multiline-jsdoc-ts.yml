@@ -1,0 +1,10 @@
+id: multiline-jsdoc-ts
+language: typescript
+severity: error
+message: 'Write JSDoc as a multi-line block: /** on its own line, then * lines, then */.'
+files:
+  - 'apps/**/*.ts'
+  - 'packages/**/*.ts'
+rule:
+  kind: comment
+  regex: ^/\*\*[^\n]*\*/$

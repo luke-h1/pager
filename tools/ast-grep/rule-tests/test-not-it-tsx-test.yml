@@ -1,0 +1,15 @@
+id: test-not-it-tsx
+valid:
+  - |
+    test('adds', () => {})
+  - |
+    test.each([1])('n %d', () => {})
+  - |
+    const it = items[0]
+invalid:
+  - |
+    it('adds', () => {})
+  - |
+    it.only('adds', () => {})
+  - |
+    it.each([1])('n %d', () => {})
